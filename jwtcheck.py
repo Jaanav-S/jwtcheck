@@ -73,3 +73,18 @@ def encode(payload, key, alg="HS256", headers=None):
     parts = [b64url_encode(json.dumps(p, separators=(",", ":")).encode()) for p in (header, payload)]
     signing_input = ".".join(parts).encode()
     return ".".join(parts + [b64url_encode(sign(signing_input, key, alg))])
+
+
+def decode_unverified(token):
+    """Split and decode a token WITHOUT checking it. Only for inspection."""
+    parts = token.strip().split(".")
+    if len(parts) != 3:
+        raise MalformedToken("a JWT has exactly three dot-separated parts")
+    try:
+        header = json.loads(b64url_decode(parts[0]))
+        payload = json.loads(b64url_decode(parts[1]))
+    except ValueError as err:
+        raise MalformedToken("header or payload is not JSON") from err
+    if not isinstance(header, dict) or not isinstance(payload, dict):
+        raise MalformedToken("header and payload must be JSON objects")
+    return header, payload, parts
