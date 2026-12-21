@@ -27,3 +27,11 @@ class DisallowedAlgorithm(InvalidToken):
 
 class BadSignature(InvalidToken):
     pass
+
+
+class ExpiredToken(InvalidToken):
+    pass
+
+
+class NotYetValid(InvalidToken):
+    pass
