@@ -11,3 +11,11 @@ import time
 HASHES = {"HS256": hashlib.sha256, "HS384": hashlib.sha384, "HS512": hashlib.sha512}
 MAX_LIFETIME = 24 * 3600
 SENSITIVE_CLAIMS = ("password", "passwd", "secret", "ssn", "credit_card", "api_key")
+
+
+class InvalidToken(Exception):
+    pass
+
+
+class MalformedToken(InvalidToken):
+    pass
