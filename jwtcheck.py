@@ -51,3 +51,12 @@ class MissingClaim(InvalidToken):
 
 def b64url_encode(data):
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+
+def b64url_decode(text):
+    if not isinstance(text, str) or any(c in text for c in "=+/"):
+        raise MalformedToken("segment is not base64url")
+    try:
+        return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+    except ValueError as err:
+        raise MalformedToken("segment is not base64url") from err
