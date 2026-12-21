@@ -60,3 +60,16 @@ def b64url_decode(text):
         return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
     except ValueError as err:
         raise MalformedToken("segment is not base64url") from err
+
+
+def sign(signing_input, key, alg):
+    return hmac.new(key.encode() if isinstance(key, str) else key, signing_input, HASHES[alg]).digest()
+
+
+def encode(payload, key, alg="HS256", headers=None):
+    if alg not in HASHES:
+        raise DisallowedAlgorithm(f"cannot sign with {alg}")
+    header = {"alg": alg, "typ": "JWT", **(headers or {})}
+    parts = [b64url_encode(json.dumps(p, separators=(",", ":")).encode()) for p in (header, payload)]
+    signing_input = ".".join(parts).encode()
+    return ".".join(parts + [b64url_encode(sign(signing_input, key, alg))])
