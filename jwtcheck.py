@@ -19,3 +19,11 @@ class InvalidToken(Exception):
 
 class MalformedToken(InvalidToken):
     pass
+
+
+class DisallowedAlgorithm(InvalidToken):
+    pass
+
+
+class BadSignature(InvalidToken):
+    pass
