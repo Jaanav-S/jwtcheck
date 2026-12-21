@@ -43,3 +43,11 @@ class WrongIssuer(InvalidToken):
 
 class WrongAudience(InvalidToken):
     pass
+
+
+class MissingClaim(InvalidToken):
+    pass
+
+
+def b64url_encode(data):
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
