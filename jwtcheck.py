@@ -35,3 +35,11 @@ class ExpiredToken(InvalidToken):
 
 class NotYetValid(InvalidToken):
     pass
+
+
+class WrongIssuer(InvalidToken):
+    pass
+
+
+class WrongAudience(InvalidToken):
+    pass
