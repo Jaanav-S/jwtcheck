@@ -106,3 +106,24 @@ def verify(token, key, algorithms, issuer=None, audience=None, leeway=0, now=Non
 
     check_claims(payload, issuer, audience, leeway, now, require)
     return payload
+
+
+def check_claims(payload, issuer, audience, leeway, now, require):
+    now = time.time() if now is None else now
+    for claim in require:
+        if claim not in payload:
+            raise MissingClaim(f"missing required claim {claim!r}")
+    for claim in ("exp", "nbf", "iat"):
+        if claim in payload and not isinstance(payload[claim], (int, float)):
+            raise MalformedToken(f"{claim} must be a number")
+    if "exp" in payload and now > payload["exp"] + leeway:
+        raise ExpiredToken("token has expired")
+    if "nbf" in payload and now < payload["nbf"] - leeway:
+        raise NotYetValid("token is not valid yet")
+    if issuer is not None and payload.get("iss") != issuer:
+        raise WrongIssuer(f"issuer {payload.get('iss')!r} is not {issuer!r}")
+    if audience is not None:
+        aud = payload.get("aud")
+        audiences = aud if isinstance(aud, list) else [aud]
+        if audience not in audiences:
+            raise WrongAudience(f"token is not meant for {audience!r}")
