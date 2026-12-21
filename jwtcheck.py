@@ -88,3 +88,21 @@ def decode_unverified(token):
     if not isinstance(header, dict) or not isinstance(payload, dict):
         raise MalformedToken("header and payload must be JSON objects")
     return header, payload, parts
+
+
+def verify(token, key, algorithms, issuer=None, audience=None, leeway=0, now=None, require=("exp",)):
+    """Verify a token and return its claims, or raise an InvalidToken subclass."""
+    if not algorithms:
+        raise ValueError("pass the algorithms you expect, e.g. ['HS256']")
+    header, payload, parts = decode_unverified(token)
+
+    # Decide the algorithm from our allow-list, never from the token alone.
+    alg = header.get("alg")
+    if alg not in algorithms or alg not in HASHES:
+        raise DisallowedAlgorithm(f"algorithm {alg!r} is not allowed")
+    expected = sign(f"{parts[0]}.{parts[1]}".encode(), key, alg)
+    if not hmac.compare_digest(expected, b64url_decode(parts[2])):
+        raise BadSignature("signature does not match")
+
+    check_claims(payload, issuer, audience, leeway, now, require)
+    return payload
