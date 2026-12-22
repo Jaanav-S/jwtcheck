@@ -158,3 +158,36 @@ def audit(token, now=None):
         if any(word in claim.lower() for word in SENSITIVE_CLAIMS):
             findings.append(("high", f"claim {claim!r} looks sensitive; JWT payloads are readable by anyone"))
     return findings
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Inspect and verify JWTs")
+    sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("inspect", help="decode without verifying and audit settings")
+    p.add_argument("token")
+    p = sub.add_parser("verify", help="verify signature and claims")
+    p.add_argument("token")
+    p.add_argument("--key", required=True)
+    p.add_argument("--alg", action="append", default=None, help="allowed algorithm (default HS256)")
+    p.add_argument("--iss")
+    p.add_argument("--aud")
+    args = parser.parse_args(argv)
+
+    try:
+        if args.command == "inspect":
+            header, payload, _ = decode_unverified(args.token)
+            print("Header: ", json.dumps(header, indent=2))
+            print("Payload:", json.dumps(payload, indent=2))
+            for severity, message in audit(args.token):
+                print(f"[{severity.upper()}] {message}")
+            return 0
+        claims = verify(args.token, args.key, args.alg or ["HS256"], args.iss, args.aud)
+        print("valid:", json.dumps(claims))
+        return 0
+    except InvalidToken as err:
+        print(f"invalid: {type(err).__name__}: {err}")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
