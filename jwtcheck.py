@@ -127,3 +127,34 @@ def check_claims(payload, issuer, audience, leeway, now, require):
         audiences = aud if isinstance(aud, list) else [aud]
         if audience not in audiences:
             raise WrongAudience(f"token is not meant for {audience!r}")
+
+
+def audit(token, now=None):
+    """Return a list of (severity, message) findings about a token's settings."""
+    now = time.time() if now is None else now
+    header, payload, parts = decode_unverified(token)
+    findings = []
+    alg = str(header.get("alg", ""))
+    if alg.lower() == "none" or not parts[2]:
+        findings.append(("high", "unsigned token (alg none or empty signature)"))
+    elif alg not in HASHES:
+        findings.append(("info", f"algorithm {alg} is not HMAC; this tool can't verify it"))
+    for name in ("jku", "x5u", "jwk"):
+        if name in header:
+            findings.append(("high", f"header {name!r} lets the token choose where its key comes from"))
+    if "kid" in header:
+        findings.append(("medium", "header 'kid' must be matched against a fixed key list, never used as a path"))
+    if "exp" not in payload:
+        findings.append(("high", "no 'exp' claim: the token never expires"))
+    else:
+        start = payload.get("iat", payload.get("nbf", now))
+        if isinstance(payload["exp"], (int, float)) and isinstance(start, (int, float)):
+            if payload["exp"] - start > MAX_LIFETIME:
+                hours = (payload["exp"] - start) / 3600
+                findings.append(("medium", f"lifetime is {hours:.0f} hours; prefer short-lived tokens"))
+            if payload["exp"] < now:
+                findings.append(("info", "token is expired"))
+    for claim in payload:
+        if any(word in claim.lower() for word in SENSITIVE_CLAIMS):
+            findings.append(("high", f"claim {claim!r} looks sensitive; JWT payloads are readable by anyone"))
+    return findings
