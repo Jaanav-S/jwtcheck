@@ -10,3 +10,17 @@ NOW = 1_800_000_000
 
 def token(payload=None, **kw):
     return jc.encode({"sub": "42", "exp": NOW + 600, **(payload or {})}, KEY, **kw)
+
+
+def test_roundtrip():
+    assert jc.verify(token(), KEY, ["HS256"], now=NOW)["sub"] == "42"
+
+
+def test_matches_reference_token():
+    # The example token shown on jwt.io, signed with "your-256-bit-secret".
+    reference = ("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
+                 ".eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ"
+                 ".SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c")
+    payload = {"sub": "1234567890", "name": "John Doe", "iat": 1516239022}
+    assert jc.encode(payload, "your-256-bit-secret") == reference
+    assert jc.verify(reference, "your-256-bit-secret", ["HS256"], require=())["name"] == "John Doe"
