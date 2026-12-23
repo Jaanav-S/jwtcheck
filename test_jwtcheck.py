@@ -56,3 +56,8 @@ def test_expiry_and_leeway():
     with pytest.raises(jc.ExpiredToken):
         jc.verify(t, KEY, ["HS256"], now=NOW)
     assert jc.verify(t, KEY, ["HS256"], now=NOW, leeway=30)
+
+
+def test_not_before():
+    with pytest.raises(jc.NotYetValid):
+        jc.verify(token({"nbf": NOW + 100}), KEY, ["HS256"], now=NOW)
