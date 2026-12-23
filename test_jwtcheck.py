@@ -61,3 +61,12 @@ def test_expiry_and_leeway():
 def test_not_before():
     with pytest.raises(jc.NotYetValid):
         jc.verify(token({"nbf": NOW + 100}), KEY, ["HS256"], now=NOW)
+
+
+def test_issuer_and_audience():
+    t = token({"iss": "auth.example.com", "aud": ["api", "web"]})
+    assert jc.verify(t, KEY, ["HS256"], issuer="auth.example.com", audience="web", now=NOW)
+    with pytest.raises(jc.WrongIssuer):
+        jc.verify(t, KEY, ["HS256"], issuer="evil.example.com", now=NOW)
+    with pytest.raises(jc.WrongAudience):
+        jc.verify(t, KEY, ["HS256"], audience="admin", now=NOW)
