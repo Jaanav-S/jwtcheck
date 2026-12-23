@@ -29,3 +29,10 @@ def test_matches_reference_token():
 def test_wrong_key_fails():
     with pytest.raises(jc.BadSignature):
         jc.verify(token(), "other-secret", ["HS256"], now=NOW)
+
+
+def test_tampered_payload_fails():
+    h, p, s = token().split(".")
+    forged = jc.b64url_encode(json.dumps({"sub": "1", "exp": NOW + 600}).encode())
+    with pytest.raises(jc.BadSignature):
+        jc.verify(f"{h}.{forged}.{s}", KEY, ["HS256"], now=NOW)
