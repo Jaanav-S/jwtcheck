@@ -70,3 +70,9 @@ def test_issuer_and_audience():
         jc.verify(t, KEY, ["HS256"], issuer="evil.example.com", now=NOW)
     with pytest.raises(jc.WrongAudience):
         jc.verify(t, KEY, ["HS256"], audience="admin", now=NOW)
+
+
+def test_missing_exp_is_rejected_by_default():
+    t = jc.encode({"sub": "42"}, KEY)
+    with pytest.raises(jc.MissingClaim):
+        jc.verify(t, KEY, ["HS256"], now=NOW)
