@@ -36,3 +36,10 @@ def test_tampered_payload_fails():
     forged = jc.b64url_encode(json.dumps({"sub": "1", "exp": NOW + 600}).encode())
     with pytest.raises(jc.BadSignature):
         jc.verify(f"{h}.{forged}.{s}", KEY, ["HS256"], now=NOW)
+
+
+def test_alg_none_is_rejected():
+    header = jc.b64url_encode(b'{"alg":"none","typ":"JWT"}')
+    body = jc.b64url_encode(json.dumps({"sub": "42", "exp": NOW + 600}).encode())
+    with pytest.raises(jc.DisallowedAlgorithm):
+        jc.verify(f"{header}.{body}.", KEY, ["HS256"], now=NOW)
