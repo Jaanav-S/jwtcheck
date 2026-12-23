@@ -49,3 +49,10 @@ def test_algorithm_must_be_in_allow_list():
     with pytest.raises(jc.DisallowedAlgorithm):
         jc.verify(token(alg="HS512"), KEY, ["HS256"], now=NOW)
     assert jc.verify(token(alg="HS512"), KEY, ["HS256", "HS512"], now=NOW)
+
+
+def test_expiry_and_leeway():
+    t = token({"exp": NOW - 10})
+    with pytest.raises(jc.ExpiredToken):
+        jc.verify(t, KEY, ["HS256"], now=NOW)
+    assert jc.verify(t, KEY, ["HS256"], now=NOW, leeway=30)
