@@ -29,3 +29,9 @@ claims = verify(token, key="server-secret", algorithms=["HS256"], audience="api"
 python jwtcheck.py inspect <token>
 python jwtcheck.py verify <token> --key "$JWT_SECRET" --aud api
 ```
+
+## Errors
+
+Every failure raises a subclass of `InvalidToken`: `MalformedToken`,
+`DisallowedAlgorithm`, `BadSignature`, `ExpiredToken`, `NotYetValid`,
+`WrongIssuer`, `WrongAudience`, `MissingClaim`.
