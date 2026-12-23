@@ -82,3 +82,10 @@ def test_malformed_tokens():
     for bad in ("abc", "a.b", "a.b.c.d", "!!.??.**"):
         with pytest.raises(jc.MalformedToken):
             jc.verify(bad, KEY, ["HS256"], now=NOW)
+
+
+def test_audit_flags_risky_settings():
+    t = jc.encode({"sub": "42", "password": "hunter2", "iat": NOW, "exp": NOW + 7 * 86400}, KEY, headers={"jku": "https://x"})
+    messages = " ".join(m for _, m in jc.audit(t, now=NOW))
+    assert "jku" in messages and "lifetime" in messages and "password" in messages
+    assert any("never expires" in m for _, m in jc.audit(jc.encode({"sub": "1"}, KEY), now=NOW))
