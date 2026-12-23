@@ -24,3 +24,8 @@ def test_matches_reference_token():
     payload = {"sub": "1234567890", "name": "John Doe", "iat": 1516239022}
     assert jc.encode(payload, "your-256-bit-secret") == reference
     assert jc.verify(reference, "your-256-bit-secret", ["HS256"], require=())["name"] == "John Doe"
+
+
+def test_wrong_key_fails():
+    with pytest.raises(jc.BadSignature):
+        jc.verify(token(), "other-secret", ["HS256"], now=NOW)
