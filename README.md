@@ -15,3 +15,17 @@ header too much:
 
 `jwtcheck.verify` only accepts algorithms *you* list, always checks `exp`
 and `nbf`, and checks `iss` and `aud` when you give them.
+
+## Usage
+
+```python
+from jwtcheck import encode, verify
+
+token = encode({"sub": "42", "exp": 1_900_000_000}, key="server-secret", alg="HS256")
+claims = verify(token, key="server-secret", algorithms=["HS256"], audience="api")
+```
+
+```
+python jwtcheck.py inspect <token>
+python jwtcheck.py verify <token> --key "$JWT_SECRET" --aud api
+```
