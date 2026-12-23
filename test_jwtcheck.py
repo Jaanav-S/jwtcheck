@@ -43,3 +43,9 @@ def test_alg_none_is_rejected():
     body = jc.b64url_encode(json.dumps({"sub": "42", "exp": NOW + 600}).encode())
     with pytest.raises(jc.DisallowedAlgorithm):
         jc.verify(f"{header}.{body}.", KEY, ["HS256"], now=NOW)
+
+
+def test_algorithm_must_be_in_allow_list():
+    with pytest.raises(jc.DisallowedAlgorithm):
+        jc.verify(token(alg="HS512"), KEY, ["HS256"], now=NOW)
+    assert jc.verify(token(alg="HS512"), KEY, ["HS256", "HS512"], now=NOW)
