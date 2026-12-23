@@ -76,3 +76,9 @@ def test_missing_exp_is_rejected_by_default():
     t = jc.encode({"sub": "42"}, KEY)
     with pytest.raises(jc.MissingClaim):
         jc.verify(t, KEY, ["HS256"], now=NOW)
+
+
+def test_malformed_tokens():
+    for bad in ("abc", "a.b", "a.b.c.d", "!!.??.**"):
+        with pytest.raises(jc.MalformedToken):
+            jc.verify(bad, KEY, ["HS256"], now=NOW)
