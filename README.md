@@ -41,3 +41,9 @@ Every failure raises a subclass of `InvalidToken`: `MalformedToken`,
 `inspect` decodes a token without verifying it and warns about: `alg:
 none`, no `exp`, lifetimes over 24 hours, `kid`/`jku`/`x5u` headers that
 can redirect key lookup, and claims that look like they hold secrets.
+
+## Tests
+
+```
+python -m pytest
+```
